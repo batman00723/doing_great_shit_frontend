@@ -6,8 +6,8 @@ import { useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const LINKS = [
-  { href: "#capabilities", label: "Features" },
-  { href: "#how", label: "How it works" },
+  { href: "/#capabilities", label: "Features" },
+  { href: "/#how", label: "How it works" },
   { href: "/login", label: "Sign in" },
 ];
 

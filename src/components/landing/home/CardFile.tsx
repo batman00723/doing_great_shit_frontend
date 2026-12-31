@@ -31,7 +31,7 @@ function measure(section: HTMLElement): Layout {
   const rise = phone ? 20 : 12;
   const start = -width * 0.12;
   const gap = (box.width - width * 0.75 - start) / (count - 1);
-  const front = box.height - (phone ? 150 : 190);
+  const front = box.height - (phone ? 210 : 250);
 
   const blocks = [...section.querySelectorAll("[data-keep-clear]")].map((el) => {
     const r = el.getBoundingClientRect();
@@ -205,9 +205,14 @@ export function CardFile() {
                   hovered.current = null;
                   settle();
                 }}
-                className={`pointer-events-auto block h-[560px] w-full cursor-pointer touch-pan-y rounded-t-2xl border border-black/10 px-4 pt-2 text-left align-top shadow-[0_-6px_24px_-12px_rgba(60,30,10,0.35)] -outline-offset-4 will-change-transform dark:border-white/15 ${COLORS[i % COLORS.length]}`}
+                className={`pointer-events-auto relative block h-[640px] w-full cursor-pointer touch-pan-y rounded-t-2xl border border-black/10 px-4 pt-2 text-left align-top shadow-[0_-10px_34px_-10px_rgba(60,30,10,0.45),6px_-2px_18px_-8px_rgba(60,30,10,0.4)] -outline-offset-4 will-change-transform dark:border-white/15 ${COLORS[i % COLORS.length]}`}
               >
-                <span className="flex h-full flex-col justify-start">
+                <span
+                  aria-hidden
+                  style={{ opacity: on ? 0 : (i / SAMPLE_CALLS.length) * 0.42 }}
+                  className="pointer-events-none absolute inset-0 rounded-t-2xl bg-[#f3dcc6] transition-opacity duration-300 dark:bg-[#0a0a0a]"
+                />
+                <span className="relative flex h-full flex-col justify-start">
                   <span className="flex items-baseline justify-between gap-3 text-[13px] leading-5">
                     <span className="font-medium">{call.company}</span>
                     <span className="tabular-nums">{call.date}</span>

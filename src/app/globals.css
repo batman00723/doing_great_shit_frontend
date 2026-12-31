@@ -104,3 +104,64 @@ html.lenis, html.lenis body {
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
+
+/*
+ * A report arrives as an email with its own inline styles. On screen it takes the
+ * type of the app and the width of its sheet. The saved document is not changed.
+ */
+.report > table {
+  background: transparent !important;
+  padding: 0 !important;
+}
+.report table[width="680"] {
+  width: 100% !important;
+  max-width: none !important;
+  border: 0 !important;
+}
+.report :is(p, span, td, strong) {
+  font-family: var(--font-anthropic-sans) !important;
+}
+.report h1 {
+  font-family: var(--font-anthropic-serif) !important;
+  font-size: 34px !important;
+  font-weight: 500 !important;
+  color: var(--color-slate-dark) !important;
+}
+.report :is(td, span, p)[style*="uppercase"] {
+  font-size: 13px !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.report p[style*="uppercase"] {
+  font-family: var(--font-anthropic-serif) !important;
+  font-size: 21px !important;
+  font-weight: 500 !important;
+}
+.report span[style*="font-size:12px"] {
+  font-size: 13px !important;
+}
+.report td {
+  overflow-wrap: break-word;
+}
+.report td:is([style*="background:#0F1117"], [style*="background-color:#0F1117"]) {
+  background-color: var(--color-slate-dark) !important;
+}
+.report :is(ul, ol) {
+  margin: 0.5em 0;
+  padding-left: 1.4em;
+  list-style: revert;
+}
+.report mark {
+  border-radius: 3px;
+  background: #f7cf8e;
+  color: inherit;
+}
+@media (max-width: 640px) {
+  .report td[style*="32px"] {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+  .report h1 {
+    font-size: 27px !important;
+  }
+}
