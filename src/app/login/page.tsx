@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { darkButton, Field, Notice, PasswordField } from "@/components/app/ui";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { signIn } from "@/lib/auth";
 import { errorText } from "@/lib/api";
+import { hasSession } from "@/lib/session";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,6 +16,11 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const name = email.split("@")[0].slice(0, 24);
+
+  // Somebody who is still signed in goes straight to the app.
+  useEffect(() => {
+    if (hasSession()) router.replace("/dashboard");
+  }, [router]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

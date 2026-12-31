@@ -4,6 +4,8 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useSignedInName } from "@/lib/useVisitor";
+import { EntryLabel, EntryLink } from "./EntryLink";
 
 const LINKS = [
   { href: "/#capabilities", label: "Features" },
@@ -13,6 +15,7 @@ const LINKS = [
 
 export function SiteNav() {
   const [hovered, setHovered] = useState<string | null>(null);
+  const visitor = useSignedInName() === null;
 
   return (
     <nav
@@ -24,7 +27,7 @@ export function SiteNav() {
           Smriti
         </Link>
         <div className="hidden items-center gap-2 md:flex" onPointerLeave={() => setHovered(null)}>
-          {LINKS.map((link) => (
+          {LINKS.filter((link) => visitor || link.href !== "/login").map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -47,12 +50,11 @@ export function SiteNav() {
         <div className="flex items-center gap-2 sm:gap-4">
           <ThemeToggle />
           <motion.div whileTap={{ scale: 0.96 }}>
-            <Link
-              href="/register"
-              className="inline-flex min-h-10 items-center rounded-full bg-slate-dark px-5 text-[14px] font-medium text-white transition-colors hover:bg-black dark:bg-white dark:text-slate-dark dark:hover:bg-ivory-medium"
+            <EntryLink
+              className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-slate-dark px-4 sm:px-5 text-[14px] font-medium text-white transition-colors hover:bg-black dark:bg-white dark:text-slate-dark dark:hover:bg-ivory-medium"
             >
-              Try Smriti
-            </Link>
+              <EntryLabel>Try Smriti</EntryLabel>
+            </EntryLink>
           </motion.div>
         </div>
       </div>

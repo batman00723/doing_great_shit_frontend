@@ -5,8 +5,9 @@ import { CassetteTape, Folder, House, LogOut, MessageCircle, PanelLeft, Users } 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { isAdmin, UserContext, type User } from "@/components/app/UserContext";
+import { firstName, isAdmin, UserContext, type User } from "@/components/app/UserContext";
 import { api, ApiError, errorText } from "@/lib/api";
+import { accessToken, clearTokens, keepName } from "@/lib/session";
 
 const NAV = [
   { label: "Dashboard", href: "/dashboard", Icon: House },
@@ -32,19 +33,24 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [wide, setWide] = useState(false);
 
   useEffect(() => {
-    if (!localStorage.getItem("access_token")) {
+    if (!accessToken()) {
       router.push("/login");
       return;
     }
-    api<User>("/auth/me").then(setUser, (e) => {
-      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) router.push("/login");
-      else setProblem(errorText(e));
+    const show = (me: User) => {
+      setUser(me);
+      keepName(firstName(me));
+    };
+    api<User>("/auth/me").then(show, (e) => {
+      if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+        clearTokens();
+        router.push("/login");
+      } else setProblem(errorText(e));
     });
   }, [router]);
 
   const signOut = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
+    clearTokens();
     router.push("/login");
   };
 

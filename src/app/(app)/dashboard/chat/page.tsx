@@ -205,19 +205,19 @@ export default function ChatPage() {
             </div>
           )}
           {bubbles.length === 0 && !opening && (
-            <div className="m-auto w-full max-w-[760px]">
+            <div className="m-auto w-full max-w-[1240px]">
               <motion.h1
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: "spring", stiffness: 200, damping: 26 }}
-                className="text-[36px] leading-[1.08] tracking-tight text-balance sm:text-[52px]"
+                className="text-[36px] leading-[1.08] tracking-tight text-balance sm:text-[52px] xl:text-[68px]"
               >
                 {greeting()}
                 {user && `, ${firstName(user)}`}.
                 <br />
                 <span className="text-clay-deep">What do you need to remember?</span>
               </motion.h1>
-              <ul className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <ul className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-3 xl:mt-12 xl:gap-6">
                 {IDEAS.map((idea, i) => (
                   <motion.li
                     key={idea.text}
@@ -230,7 +230,7 @@ export default function ChatPage() {
                       type="button"
                       onClick={() => send(idea.text)}
                       style={{ fontFamily: "var(--font-caveat), cursive" }}
-                      className={`flex min-h-[72px] w-full cursor-pointer items-start rounded-[4px] p-4 text-left text-[22px] leading-[1.15] text-slate-dark shadow-[0_8px_18px_-10px_rgba(60,30,10,0.55)] transition-[rotate,scale] duration-200 active:scale-[0.96] sm:min-h-[132px] ${idea.tone}`}
+                      className={`flex min-h-[72px] w-full cursor-pointer items-start rounded-[4px] p-4 text-left text-[22px] leading-[1.15] text-slate-dark shadow-[0_8px_18px_-10px_rgba(60,30,10,0.55)] transition-[rotate,scale] duration-200 active:scale-[0.96] sm:min-h-[132px] xl:min-h-[168px] xl:p-6 xl:text-[27px] ${idea.tone}`}
                     >
                       {idea.text}
                     </button>
@@ -240,7 +240,7 @@ export default function ChatPage() {
             </div>
           )}
           {bubbles.length > 0 && (
-            <ol className="mx-auto flex w-full max-w-[760px] flex-col gap-7" aria-live="polite">
+            <ol className="mx-auto flex w-full max-w-[1240px] flex-col gap-7" aria-live="polite">
               <AnimatePresence initial={false}>
                 {bubbles.map((b, i) => (
                   <motion.li
@@ -248,7 +248,7 @@ export default function ChatPage() {
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ type: "spring", stiffness: 280, damping: 28 }}
-                    className={b.role === "user" ? "flex max-w-[85%] flex-col items-end self-end" : "flex w-full gap-3 sm:pr-10"}
+                    className={b.role === "user" ? "flex max-w-[min(85%,820px)] flex-col items-end self-end" : "flex w-full max-w-[920px] gap-3"}
                   >
                     {b.role === "user" ? (
                       <>
