@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useSpring } from "motion/react";
 import { useRef } from "react";
+import { ProductWindow } from "./ProductWindow";
 
 const STEPS = [
   { title: "Upload", text: "Add a recording or paste a transcript, and pick the customer." },
@@ -44,6 +45,9 @@ export function HowItWorks() {
           </motion.li>
         ))}
       </ol>
+      <div className="mt-16 md:mt-20">
+        <ProductWindow />
+      </div>
     </section>
   );
 }
