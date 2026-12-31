@@ -1,234 +1,107 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "motion/react";
-import { fadeInUp, staggerContainerSlow, springCalm, hoverScale, tapScale, easeSoft } from "@/lib/animations";
+import { useEffect, useState, type ChangeEvent, type FormEvent, type PointerEvent } from "react";
+import { darkButton, Field, Notice, PageHead, PasswordField } from "@/components/app/ui";
+import { isAdmin, useUser } from "@/components/app/UserContext";
+import { api, errorText } from "@/lib/api";
+import { useReducedMotionSafe } from "@/lib/useReducedMotionSafe";
 
-export default function TeamPage() {
-  const router = useRouter();
-  const [user, setUser] = useState<any>(null);
-  
-  const [form, setForm] = useState({
-    salesperson_name: "",
-    email: "",
-    password: "",
-  });
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState("");
-  const [error, setError] = useState("");
+const EMPTY = { salesperson_name: "", email: "", password: "" };
+
+/** A name badge on a ribbon. It swings with the pointer and a little with each new letter. */
+function Badge({ name, email, organisation }: { name: string; email: string; organisation: string }) {
+  const reduced = useReducedMotionSafe();
+  const target = useMotionValue(0);
+  const rotate = useSpring(target, { stiffness: 60, damping: 5 });
 
   useEffect(() => {
-    const fetchUser = async () => {
-      const token = localStorage.getItem("access_token");
+    if (!reduced && name) rotate.jump(rotate.get() + (name.length % 2 ? 1.4 : -1.4));
+  }, [name, reduced, rotate]);
 
-      try {
-        const res = await fetch("https://doing-great-shit.onrender.com/api_v1/auth/me", {
-          headers: { Authorization: `Bearer ${token || "dev"}` },
-        });
-        
-        if (res.ok) {
-          const data = await res.json();
-          if (data.role !== "Admin" && data.role !== "admin") { 
-            router.push("/dashboard/customers"); 
-            return; 
-          }
-          setUser(data);
-        } else if (!token) {
-           router.push("/login");
-        } else {
-           // Maybe token expired
-           router.push("/login");
-        }
-      } catch (err) {
-        console.error("Failed to fetch user", err);
-      }
-    };
-
-    fetchUser();
-  }, [router]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const swing = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduced) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    target.set(-((e.clientX - box.left) / box.width - 0.5) * 14);
   };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setSuccess("");
-    setError("");
-
-    try {
-      const token = localStorage.getItem("access_token");
-      const res = await fetch("https://doing-great-shit.onrender.com/api_v1/auth/salespeople", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify(form)
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to create salesperson");
-      }
-
-      setSuccess("Account successfully created.");
-      setForm({ salesperson_name: "", email: "", password: "" });
-    } catch (err: any) {
-      setError("An unexpected error occurred. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (!user) return null;
-
-  const inputCls = "w-full bg-white border border-slate-200 text-slate-900 font-anthropic-sans text-[15px] px-4 py-3.5 rounded-xl outline-none focus:bg-white focus:border-slate-400 focus:ring-4 focus:ring-slate-100 transition-all placeholder:text-slate-400 shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]";
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto pb-24">
-      {/* HEADER */}
-      <motion.div 
-        variants={staggerContainerSlow} 
-        initial="initial" 
-        animate="animate"
-        className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 mt-6"
-      >
-        <div>
-          <motion.h1 variants={fadeInUp} transition={springCalm} className="font-anthropic-serif text-[48px] md:text-[56px] tracking-tight leading-[1] text-slate-900">
-            Admin <em className="italic font-normal text-slate-400">Portal</em>
-          </motion.h1>
-          <motion.p variants={fadeInUp} transition={springCalm} className="font-anthropic-sans text-[15px] text-slate-500 mt-5 max-w-[440px] leading-[1.75]">
-            Provision new employee accounts. Generated credentials can be shared with the salesperson securely.
-          </motion.p>
-        </div>
-      </motion.div>
-
-      {/* NOTIFICATIONS */}
-      <AnimatePresence>
-        {success && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, height: 0, marginBottom: 0 }}
-            animate={{ opacity: 1, y: 0, height: "auto", marginBottom: 32 }}
-            exit="exit"
-            transition={easeSoft}
-            className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex items-center justify-between"
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-              </div>
-              <div>
-                <p className="font-anthropic-sans font-semibold text-[14px] text-emerald-700">Success</p>
-                <p className="font-anthropic-sans text-[13px] text-emerald-600 mt-0.5">{success}</p>
-              </div>
-            </div>
-            <button onClick={() => setSuccess("")} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-emerald-700 transition-colors">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </motion.div>
-        )}
-        
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, height: 0, marginBottom: 0 }}
-            animate={{ opacity: 1, y: 0, height: "auto", marginBottom: 32 }}
-            exit="exit"
-            transition={easeSoft}
-            className="bg-red-50 border border-red-200 rounded-2xl p-5 flex items-center justify-between"
-          >
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-                <svg className="w-5 h-5 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-              </div>
-              <div>
-                <p className="font-anthropic-sans font-semibold text-[14px] text-red-700">Failed to create account</p>
-                <p className="font-anthropic-sans text-[13px] text-red-600 mt-0.5">{error}</p>
-              </div>
-            </div>
-            <button onClick={() => setError("")} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-red-700 transition-colors">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ ...springCalm, delay: 0.2 }}
-        className="max-w-[500px]"
-      >
-        <div className="bg-white border border-slate-200 rounded-[24px] shadow-[0_8px_30px_rgba(0,0,0,0.04)] w-full overflow-hidden">
-          <div className="px-8 py-6 border-b border-slate-200 bg-stone-50">
-            <h3 className="font-anthropic-mono text-[10px] uppercase tracking-widest text-slate-500 font-bold">
-              Create Salesperson Account
-            </h3>
-          </div>
-
-          <form onSubmit={handleSubmit} className="p-8 flex flex-col gap-7">
-            <div className="flex flex-col gap-3">
-              <label htmlFor="salesperson_name" className="font-anthropic-sans text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                Full Name
-              </label>
-              <input
-                id="salesperson_name"
-                name="salesperson_name"
-                type="text"
-                required
-                placeholder="e.g. Kaelen Voss"
-                value={form.salesperson_name}
-                onChange={handleChange}
-                className={inputCls}
-              />
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <label htmlFor="email" className="font-anthropic-sans text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                Work Email
-              </label>
-              <input
-                id="sp-email"
-                name="email"
-                type="email"
-                required
-                placeholder="kaelen@osprey.io"
-                value={form.email}
-                onChange={handleChange}
-                className={inputCls}
-              />
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <label htmlFor="sp-password" className="font-anthropic-sans text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                Password
-              </label>
-              <input
-                id="sp-password"
-                name="password"
-                type="password"
-                required
-                placeholder="Min. 8 characters"
-                value={form.password}
-                onChange={handleChange}
-                className={inputCls}
-              />
-            </div>
-
-            <motion.button
-              whileHover={hoverScale}
-              whileTap={tapScale}
-              type="submit"
-              disabled={loading}
-              className="mt-4 w-full font-anthropic-sans font-semibold text-[16px] bg-slate-900 text-white py-[18px] rounded-xl hover:bg-slate-900 transition-colors disabled:opacity-50 shadow-sm"
-            >
-              {loading ? "Provisioning account..." : "Add team member"}
-            </motion.button>
-          </form>
+    <div
+      aria-hidden
+      onPointerMove={swing}
+      onPointerLeave={() => target.set(0)}
+      className="relative flex justify-center overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_50%_60%,#f6e3d0,#efe7d9_60%,#ebe4d6)] pb-14"
+    >
+      <motion.div style={{ rotate, transformOrigin: "50% 0" }} className="flex flex-col items-center">
+        <span className="h-24 w-7 bg-gradient-to-r from-[#b5553a] via-clay to-[#b5553a]" />
+        <span className="-mb-3 h-7 w-9 rounded-b-md border-4 border-slate-medium bg-transparent" />
+        <div className="w-[250px] rounded-2xl bg-white px-6 pb-7 pt-5 shadow-[0_24px_44px_-20px_rgba(60,30,10,0.6)]">
+          <span className="mx-auto block h-2.5 w-14 rounded-full bg-[#e2dccf] shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)]" />
+          <p className="mt-5 truncate text-center font-anthropic-sans text-[14px] font-medium text-slate-medium">{organisation}</p>
+          <span className="mx-auto mt-4 flex size-24 items-center justify-center rounded-full bg-manilla font-anthropic-serif text-[44px] text-slate-dark">
+            {name.trim().charAt(0).toUpperCase() || "?"}
+          </span>
+          <p className="mt-4 line-clamp-2 min-h-9 text-center text-[32px] leading-[1.05] break-words text-slate-dark" style={{ fontFamily: "var(--font-caveat), cursive" }}>
+            {name || "New teammate"}
+          </p>
+          <p className="mt-2 min-h-5 truncate text-center font-anthropic-sans text-[13px] text-slate-medium">{email || "Salesperson"}</p>
         </div>
       </motion.div>
     </div>
   );
 }
 
+export default function TeamPage() {
+  const router = useRouter();
+  const user = useUser();
+  const [form, setForm] = useState(EMPTY);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ kind: "good" | "bad"; text: string } | null>(null);
+  const allowed = isAdmin(user);
+
+  useEffect(() => {
+    if (user && !allowed) router.push("/dashboard/customers");
+  }, [user, allowed, router]);
+
+  const set = (key: keyof typeof EMPTY) => (e: ChangeEvent<HTMLInputElement>) => {
+    setResult(null);
+    setForm({ ...form, [key]: e.target.value });
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setResult(null);
+    try {
+      await api("/auth/register-salesperson", { json: form });
+      setResult({ kind: "good", text: `${form.salesperson_name} can sign in now with ${form.email} and the password you chose.` });
+      setForm(EMPTY);
+    } catch (err) {
+      setResult({ kind: "bad", text: errorText(err) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!user || !allowed) return null;
+
+  return (
+    <div className="mx-auto w-full max-w-[1000px] pb-20 pt-4">
+      <PageHead title="Team" note="Everyone you add gets their own customers, calls and reports." />
+      <div className="grid grid-cols-1 items-start gap-10 md:grid-cols-2 md:gap-14">
+        <Badge name={form.salesperson_name} email={form.email} organisation={user.organisation} />
+        <form onSubmit={submit} className="flex flex-col gap-5">
+          <h2 className="text-[28px] leading-tight tracking-tight">Add a salesperson</h2>
+          <Field label="Full name" required autoComplete="off" placeholder="Jane Smith" value={form.salesperson_name} onChange={set("salesperson_name")} />
+          <Field label="Work email" required type="email" autoComplete="off" placeholder="jane@acme.com" value={form.email} onChange={set("email")} />
+          <PasswordField label="First password" required autoComplete="new-password" value={form.password} onChange={set("password")} />
+          <Notice kind={result?.kind ?? "good"}>{result?.text}</Notice>
+          <button type="submit" disabled={busy} className={`${darkButton} min-h-12 self-start px-8`}>
+            {busy ? "Adding…" : "Add to the team"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

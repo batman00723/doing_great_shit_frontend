@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { CardFile } from "./home/CardFile";
+import { HeroDepth } from "./home/HeroDepth";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -27,12 +28,13 @@ export function HeroSection() {
 
   return (
     <section
-      className="relative min-h-[calc(100svh-57px)] w-full overflow-hidden px-6 pb-[430px] pt-12 sm:pt-16 lg:pb-[410px] [@media(max-height:760px)]:pt-8"
+      className="relative isolate min-h-[calc(100svh+3px)] w-full overflow-hidden px-6 pb-[490px] pt-12 sm:pt-16 lg:pb-[470px] [@media(max-height:760px)]:pt-8"
     >
       <div
         aria-hidden
         className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_75%_100%,rgba(217,119,87,0.28),rgba(245,227,199,0.45)_50%,transparent_100%)] dark:bg-[radial-gradient(ellipse_70%_70%_at_75%_100%,rgba(217,119,87,0.20),transparent_100%)]"
       />
+      <HeroDepth layer="far" />
       <div className="relative mx-auto flex max-w-[1232px] flex-col items-start">
         <h1 data-keep-clear className="font-anthropic-serif text-[50px] leading-[1.04] tracking-tight text-slate-dark sm:text-[76px] lg:text-[92px] lg:[@media(max-height:760px)]:text-[72px] dark:text-white">
           <Word i={0}>Unfair</Word> <Word i={1}>advantage</Word>
@@ -68,14 +70,14 @@ export function HeroSection() {
             </motion.div>
           </div>
         </motion.div>
-        <p
-          data-keep-clear
-          className="mt-5 font-anthropic-sans text-[14px] text-slate-medium lg:absolute lg:right-0 lg:top-4 lg:mt-0 dark:text-white/70"
-        >
-          Sample calls, made-up companies. Pick a card.
-        </p>
       </div>
       <CardFile />
+      <HeroDepth layer="near" />
+      {/* The file sinks into the page instead of ending at a line. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[190px] bg-[linear-gradient(to_top,#f0eee6_0%,rgba(240,238,230,0.92)_22%,rgba(240,238,230,0.6)_48%,rgba(240,238,230,0.22)_75%,rgba(240,238,230,0)_100%)] dark:bg-[linear-gradient(to_top,#0a0a0a_0%,rgba(10,10,10,0.92)_22%,rgba(10,10,10,0.6)_48%,rgba(10,10,10,0.22)_75%,rgba(10,10,10,0)_100%)]"
+      />
     </section>
   );
 }

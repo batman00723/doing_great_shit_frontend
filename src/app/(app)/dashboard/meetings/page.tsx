@@ -1,185 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "motion/react";
-import { VHSTape } from "@/components/dashboard/VHSBox";
+import { useMemo, useState } from "react";
+import { darkButton, PageHead, PageMessage, SearchField } from "@/components/app/ui";
+import { TapeShelf, TapeShelfSkeleton } from "@/components/dashboard/meetings/TapeShelf";
+import { titleOf, type Meeting } from "@/components/dashboard/meetings/types";
+import { api } from "@/lib/api";
+import { useLoad } from "@/lib/useLoad";
 
-const BASE = "https://doing-great-shit.onrender.com/api_v1";
-
-interface Meeting {
-  meeting_id: number;
-  title: string;
-  meeting_date: string;
-  status: string;
-  customer: {
-    id: number;
-    customer_name: string;
-    industry: string;
-    status: string;
-  };
-}
-
-function getToken() {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("access_token");
-}
-
-function formatDate(iso: string) {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-}
+const loadMeetings = () => api<Meeting[]>("/analyse/meetings");
 
 export default function AllMeetingsPage() {
-  const router = useRouter();
-  const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [filteredMeetings, setFilteredMeetings] = useState<Meeting[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data, loading, error, retry } = useLoad(loadMeetings);
+  const [query, setQuery] = useState("");
+  const q = query.trim();
 
-  useEffect(() => {
-    const fetchMeetings = async () => {
-      const token = getToken();
-      if (!token) { router.push("/login"); return; }
-
-      try {
-        const res = await fetch(`${BASE}/analyse/meetings`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        if (res.ok) {
-          setMeetings(data);
-          setFilteredMeetings(data);
-        } else {
-          setError(data?.detail || "Failed to load meetings.");
-        }
-      } catch {
-        setError("Could not reach the server.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchMeetings();
-  }, [router]);
-
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setFilteredMeetings(meetings);
-    } else {
-      const q = searchQuery.toLowerCase();
-      setFilteredMeetings(
-        meetings.filter(m =>
-          m.title.toLowerCase().includes(q) ||
-          m.customer.customer_name.toLowerCase().includes(q)
-        )
-      );
-    }
-  }, [searchQuery, meetings]);
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="font-anthropic-mono text-xs uppercase tracking-widest text-slate-400 animate-pulse">Loading Archive...</p>
-      </div>
+  const found = useMemo(() => {
+    const word = q.toLowerCase();
+    return (data ?? []).filter(
+      (m) => titleOf(m).toLowerCase().includes(word) || m.customer.customer_name.toLowerCase().includes(word),
     );
-  }
+  }, [data, q]);
 
-  if (error) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="font-anthropic-sans text-red-500">{error}</p>
-      </div>
-    );
-  }
+  const total = data?.length ?? 0;
+  const ready = !loading && !error;
 
   return (
-    <div className="w-full max-w-[1080px] mx-auto">
-      {/* HEADER */}
-      <header className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-slate-200 pb-10">
-        <div>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className="font-anthropic-mono text-[11px] uppercase tracking-[0.3em] text-slate-400 mb-4"
-          >
-            Archive
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="font-anthropic-serif text-5xl md:text-7xl tracking-tight leading-[0.95]"
-          >
-            Meetings
-          </motion.h1>
-        </div>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.8 }}
-          className="flex items-center gap-6"
-        >
-          <input
-            type="text"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-48 bg-transparent border-b border-slate-300 pb-2 font-anthropic-sans text-sm text-slate-900 outline-none focus:border-slate-900 transition-colors placeholder:text-slate-400"
-          />
-          <Link
-            href="/dashboard"
-            className="font-anthropic-mono text-[10px] uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors whitespace-nowrap"
-          >
-            Dashboard
-          </Link>
-        </motion.div>
-      </header>
-
-      {/* STACKED VHS TAPES */}
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={{
-          hidden: {},
-          visible: { transition: { staggerChildren: 0.06 } },
-        }}
-        className="flex flex-col gap-12"
+    <div className="mx-auto w-full max-w-[1120px] pb-20 pt-4">
+      <PageHead
+        title="Meetings"
+        note={ready && total > 0 && (q ? `${found.length} of ${total} found` : `${total} ${total === 1 ? "call" : "calls"} on tape`)}
       >
-        <AnimatePresence>
-          {filteredMeetings.map((m, i) => (
-            <motion.div
-              key={m.meeting_id}
-              variants={{
-                hidden: { opacity: 0, y: 15 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Link href={`/dashboard/meeting/${m.meeting_id}`} className="block">
-                <VHSTape
-                  title={m.title || "Untitled Meeting"}
-                  date={formatDate(m.meeting_date)}
-                  customer={m.customer.customer_name}
-                  index={i}
-                />
-              </Link>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+        {total > 0 && (
+          <SearchField
+            label="Search meetings"
+            placeholder="Search by title or customer"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        )}
+      </PageHead>
 
-      {filteredMeetings.length === 0 && !loading && (
-        <div className="text-center py-20">
-          <p className="font-anthropic-sans text-slate-400">No meetings found.</p>
-        </div>
+      {loading && <TapeShelfSkeleton />}
+
+      {!loading && error && (
+        <PageMessage
+          alert
+          action={
+            <button type="button" onClick={retry} className={darkButton}>
+              Try again
+            </button>
+          }
+        >
+          {error}
+        </PageMessage>
       )}
+
+      {ready && found.length === 0 && (
+        <PageMessage
+          action={
+            q ? (
+              <button type="button" onClick={() => setQuery("")} className={darkButton}>
+                Clear search
+              </button>
+            ) : (
+              <Link href="/dashboard" className={darkButton}>
+                Go to dashboard
+              </Link>
+            )
+          }
+        >
+          {q ? `No meeting matches "${q}".` : "No calls on tape yet. Add one from the dashboard and it will show up here."}
+        </PageMessage>
+      )}
+
+      {ready && <TapeShelf meetings={found} />}
     </div>
   );
 }
-
-
