@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatedButton } from "@/components/landing/AnimatedSections";
+import { EntryLabel, EntryLink } from "./EntryLink";
 import { RevealFooter } from "./RevealFooter";
 
 /** The dark footer that all public pages uncover at their end. */
@@ -44,16 +45,15 @@ export function SiteFooter() {
             Stop writing things down on sticky notes. Let the robots do the administrative heavy lifting.
           </p>
           <AnimatedButton>
-            <Link
-              href="/register"
+            <EntryLink
               className="relative group overflow-hidden inline-flex items-center justify-center font-anthropic-sans font-semibold text-[18px] bg-white text-slate-dark px-9 py-5 md:px-14 md:py-6 rounded-full transition-all shadow-[0_0_80px_rgba(255,255,255,0.15)] hover:shadow-[0_0_120px_rgba(255,255,255,0.3)] hover:-translate-y-1 hover:scale-105"
             >
               <span className="relative z-10 flex items-center tracking-wide">
-                Start building for free
+                <EntryLabel>Start building for free</EntryLabel>
                 <svg className="w-5 h-5 ml-3 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
               </span>
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-slate-dark/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
-            </Link>
+            </EntryLink>
           </AnimatedButton>
         </div>
       }

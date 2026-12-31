@@ -128,6 +128,9 @@ export function CardFile() {
       }
 
       const observer = new ResizeObserver(place);
+      // The text differs for a signed-in user, and the cards must stay clear of it.
+      const text = host.querySelector("[data-keep-clear]")?.parentElement;
+      if (text) observer.observe(text);
       observer.observe(host);
       return () => observer.disconnect();
     },

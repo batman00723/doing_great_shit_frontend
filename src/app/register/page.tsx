@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { darkButton, Field, Notice, PasswordField } from "@/components/app/ui";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { errorText } from "@/lib/api";
 import { registerCompany } from "@/lib/auth";
+import { hasSession } from "@/lib/session";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -14,6 +15,11 @@ export default function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const set = (key: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value });
+
+  // Somebody who is still signed in goes straight to the app.
+  useEffect(() => {
+    if (hasSession()) router.replace("/dashboard");
+  }, [router]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
