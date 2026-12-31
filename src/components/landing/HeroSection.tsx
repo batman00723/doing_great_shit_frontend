@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { ProductWindow } from "./home/ProductWindow";
+import { CardFile } from "./home/CardFile";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -26,13 +26,15 @@ export function HeroSection() {
   const accent = "text-clay-deep dark:text-clay";
 
   return (
-    <section className="relative w-full overflow-hidden px-4 pt-14 sm:px-6 sm:pt-20">
+    <section
+      className="relative min-h-[calc(100svh-57px)] w-full overflow-hidden px-6 pb-[430px] pt-12 sm:pt-16 lg:pb-[410px] [@media(max-height:760px)]:pt-8"
+    >
       <div
         aria-hidden
-        className="absolute inset-x-0 bottom-0 top-1/4 bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,rgba(217,119,87,0.30),rgba(245,227,199,0.45)_50%,transparent_75%)] dark:bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,rgba(217,119,87,0.20),transparent_72%)]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_75%_100%,rgba(217,119,87,0.28),rgba(245,227,199,0.45)_50%,transparent_100%)] dark:bg-[radial-gradient(ellipse_70%_70%_at_75%_100%,rgba(217,119,87,0.20),transparent_100%)]"
       />
-      <div className="relative mx-auto flex max-w-[1080px] flex-col items-center text-center">
-        <h1 className="font-anthropic-serif text-[50px] leading-[1.04] tracking-tight text-slate-dark sm:text-[76px] lg:text-[92px] dark:text-white">
+      <div className="relative mx-auto flex max-w-[1232px] flex-col items-start">
+        <h1 data-keep-clear className="font-anthropic-serif text-[50px] leading-[1.04] tracking-tight text-slate-dark sm:text-[76px] lg:text-[92px] lg:[@media(max-height:760px)]:text-[72px] dark:text-white">
           <Word i={0}>Unfair</Word> <Word i={1}>advantage</Word>
           <br />
           <Word i={2}>on</Word> <Word i={3} className={accent}>every</Word> <Word i={4} className={accent}>call.</Word>
@@ -41,12 +43,12 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.35, ease: EASE }}
-          className="flex flex-col items-center font-anthropic-sans"
+          className="flex flex-col items-start font-anthropic-sans"
         >
-          <p className="mt-6 max-w-[560px] text-[18px] leading-relaxed text-slate-medium sm:text-[20px] dark:text-white/70">
+          <p data-keep-clear className="mt-6 max-w-[560px] text-[18px] leading-relaxed text-slate-medium sm:text-[20px] dark:text-white/70">
             We listen to your meetings so you don&rsquo;t have to. Never drop the ball on a client promise again.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div data-keep-clear className="mt-8 flex flex-wrap items-center gap-3">
             <motion.div whileTap={{ scale: 0.96 }}>
               <Link
                 href="/register"
@@ -66,15 +68,14 @@ export function HeroSection() {
             </motion.div>
           </div>
         </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 48 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.5, ease: EASE }}
-          className="mt-14 w-full pb-28"
+        <p
+          data-keep-clear
+          className="mt-5 font-anthropic-sans text-[14px] text-slate-medium lg:absolute lg:right-0 lg:top-4 lg:mt-0 dark:text-white/70"
         >
-          <ProductWindow />
-        </motion.div>
+          Sample calls, made-up companies. Pick a card.
+        </p>
       </div>
+      <CardFile />
     </section>
   );
 }
