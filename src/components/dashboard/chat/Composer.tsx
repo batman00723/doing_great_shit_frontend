@@ -45,7 +45,7 @@ export function Composer({
   const set = (change: Partial<Filters>) => onFilters({ ...filters, ...change });
 
   return (
-    <div className="mx-auto w-full max-w-[760px]">
+    <div className="mx-auto w-full max-w-[1240px]">
       <div className="rounded-3xl border border-stone bg-white shadow-[0_10px_34px_-18px_rgba(60,30,10,0.4)] transition-[border-color,box-shadow] duration-200 focus-within:border-cloud-dark focus-within:shadow-[0_14px_40px_-16px_rgba(60,30,10,0.5)]">
         <AnimatePresence initial={false}>
           {open && (
